@@ -1,0 +1,17 @@
+matplotlib
+numpy
+pandas
+torch
+pyserial
+ipykernel
+torchvision
+torchsummary
+optuna
+scikit-learn
+seaborn
+future
+openTSNE
+onnx_graphsurgeon
+onnx
+onnxruntime
+numpy

@@ -1,0 +1,1 @@
+# MAUPITI: On-Device Prototype-Based Learning on a Smart Infrared Sensor
