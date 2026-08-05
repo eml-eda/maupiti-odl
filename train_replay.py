@@ -19,7 +19,6 @@ torch.backends.cudnn.benchmark = False
 torch.use_deterministic_algorithms(True)
 
 
-from pathlib import Path
 import time
 import os
 import copy
@@ -30,7 +29,7 @@ from sklearn.model_selection import train_test_split
 from collections import Counter, defaultdict
 from src.training.parse_args import parse_args, device as get_device, classes_to_exclude as get_classes_to_exclude
 from src.training.dataset import load_dataset_gesture, load_dataset_pose, FewShotSampler
-from src.training.utils import TrainingStats, set_seed
+from src.training.utils import TrainingStats
 from src.training.pretrain import pretrain
 from src.training.evaluate import evaluate
 from src.training.model import Backbone, PoseModel
@@ -110,6 +109,22 @@ def build_stage_train_loader(stage_idx, args, train_ds_all, classes_to_include, 
         train_ds_all,
         batch_sampler=FewShotSampler(train_ds_all.labels.cpu(), n_shot, stage_classes),
     )
+
+
+def validate_suffix_exclusions(classes_to_include, classes_to_exclude, requested_exclusions):
+    if not classes_to_exclude:
+        return
+
+    expected = list(range(len(classes_to_include)))
+    actual = list(classes_to_include)
+    if actual != expected:
+        raise ValueError(
+            "train_replay.py only supports excluding a suffix of class indices "
+            "because the initial classifier uses compact labels. "
+            f"Received excluded classes {requested_exclusions}, leaving included class "
+            f"indices {actual}. Use exclusions like -e 4 or -e 3 4, "
+            "or add label remapping before using non-suffix exclusions."
+        )
 
 
 def configure_training_stage(pm, args):
@@ -210,6 +225,10 @@ args = parse_args()
 device = get_device(args)
 
 load_dataset = load_dataset_gesture if args.gesture else load_dataset_pose
+initial_classes_to_exclude, initial_classes_to_include = get_classes_to_exclude(args)
+if len(initial_classes_to_exclude) > 3:
+    raise ValueError("train_replay.py supports up to 3 excluded classes")
+validate_suffix_exclusions(initial_classes_to_include, initial_classes_to_exclude, args.exclude)
 train_ds_all, test_ds_all = load_dataset(())
 
 for cexc, classes_to_exclude in enumerate([()]):
@@ -218,7 +237,8 @@ for cexc, classes_to_exclude in enumerate([()]):
         setattr(args, f"exclude{rank}", True)
     classes_to_exclude, classes_to_include = get_classes_to_exclude(args)
     if len(classes_to_exclude) > 3:
-        raise ValueError("train_replay_3C.py supports up to 3 excluded classes")
+        raise ValueError("train_replay.py supports up to 3 excluded classes")
+    validate_suffix_exclusions(classes_to_include, classes_to_exclude, args.exclude)
     train_ds, test_ds = load_dataset(classes_to_exclude)
 
     train_labels = [train_ds[i][1].cpu().item() for i in range(len(train_ds))]
@@ -237,7 +257,7 @@ for cexc, classes_to_exclude in enumerate([()]):
     initial_path = args.path
 
     for N_shot in args.N_shots:
-        args.path = f"{initial_path}/run-{seed}-{cexc}-{N_shot}-{args.training_target}-{'replay' if args.replay else 'no_replay'}-{args.num_epochs}"
+        args.path = f"{initial_path}/run-seed{seed}-nshots{N_shot}-{args.training_target}-{'replay' if args.replay else 'no_replay'}-epochs{args.num_epochs}"
         stats = TrainingStats(args)
         os.makedirs(stats.path, exist_ok=True)
 
