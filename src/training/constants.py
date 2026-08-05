@@ -5,15 +5,15 @@ import torch
 # training constants
 INPUT_HEIGHT = 16
 INPUT_WIDTH = 16
-DATA_DIR_POSE = Path("dataset_pose").absolute()
-DATA_DIR_GESTURE = Path("dataset_gesture").absolute()
+DATA_DIR_POSE = Path("datasets/pose/dataset_pose").absolute()
+DATA_DIR_GESTURE = Path("datasets/gesture/dataset_gesture").absolute()
 
 NOW = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
 SAVE_DIR = Path("maupiti_models") / NOW
-CALIBRATION_POSE_PATH_COVERED = Path("calibration_pose") / "output_covered.csv"
-CALIBRATION_POSE_PATH_HAND = Path("calibration_pose") / "output_hand.csv"
-CALIBRATION_GESTURE_PATH_COVERED = Path("calibration_gesture") / "output_covered.csv"
-CALIBRATION_GESTURE_PATH_HAND = Path("calibration_gesture") / "output_hand.csv"
+CALIBRATION_POSE_PATH_COVERED = Path("datasets/pose/calibration_pose") / "output_covered.csv"
+CALIBRATION_POSE_PATH_HAND = Path("datasets/pose/calibration_pose") / "output_hand.csv"
+CALIBRATION_GESTURE_PATH_COVERED = Path("datasets/gesture/calibration_gesture") / "output_covered.csv"
+CALIBRATION_GESTURE_PATH_HAND = Path("datasets/gesture/calibration_gesture") / "output_hand.csv"
 
 VERBOSE = 1
 

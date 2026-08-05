@@ -262,7 +262,7 @@ memory = parse_graph(
     spike_dir = stats.path / "spike",
     maupiti_dir = stats.path / "maupiti",
     dist=dist,
-    calibration_dir="calibration_gesture"
+    calibration_dir="datasets/gesture/calibration_gesture"
 )
 
 stats.memory = memory
